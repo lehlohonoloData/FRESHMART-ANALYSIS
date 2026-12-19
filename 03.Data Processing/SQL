@@ -1,1 +1,126 @@
+select * from freshmart_r3al.analysit.fresh_mart_transactions;
+
+--count the number of unique transactions--
+select count(distinct transaction_id) from freshmart_r3al.analysit.fresh_mart_transactions;
+
+--checking duplucates against the number of unique row
+select count(*) as duplicates,
+       count(distinct transaction_id) as unique_row
+from freshmart_r3al.analysit.fresh_mart_transactions;
+
+--checking store_id against the number of unique row----
+select count(store_id) as duplicates,
+       count(distinct store_id) as unique_store_id
+from freshmart_r3al.analysit.fresh_mart_transactions;
+
+
+--checking if wehave nulls---(customer id has NULLS)
+select *
+from freshmart_r3al.analysit.fresh_mart_transactions
+where transaction_id is null or store_id is null or transaction_date is null or day_of_week is null or customer_id is null or is_loyalty_member is null or num_items is null or basket_value_zar is null or payment_method is null;
+
+--check the start date and end date
+select min(transaction_date) as start_date,
+       max(transaction_date) as end_date
+from freshmart_r3al.analysit.fresh_mart_transactions;
+
+--check the number of unique days of the week
+select count(distinct day_of_week) as unique_day_of_week
+from freshmart_r3al.analysit.fresh_mart_transactions;
+
+--counting how many people are using number unique payment method & not null customer id
+select payment_method,
+       count (customer_id)
+from freshmart_r3al.analysit.fresh_mart_transactions
+group by payment_method;
+--counting how many people are using number unique payment method & not null customer id
+select payment_method,
+       count (*)
+from freshmart_r3al.analysit.fresh_mart_transactions
+group by payment_method;
+
+--check transactions by day of the week and the number of unique customers
+select day_of_week,
+       count(transaction_id) as total_transactions,
+       count(distinct customer_id) as total_customers
+from freshmart_r3al.analysit.fresh_mart_transactions
+group by day_of_week;
+
+--replacing the NULL values in customer ID with 'No_loyalty_member--
+select
+  case
+      when customer_id IS NULL THEN 'No_loyalty_member'
+      else customer_id
+  end as customer_id
+from freshmart_r3al.analysit.fresh_mart_transactions;
+
+--finding the sum of basket size
+select Round(sum (basket_value_zar),2) as Total_revenue
+from freshmart_r3al.analysit.fresh_mart_transactions;
+
+--finding the avg basket size & items bought
+select Round(avg(basket_value_zar),2)as Avg_basket_size_ZAR,
+      Round(avg(num_items),2) as Avg_basket_size_items
+from freshmart_r3al.analysit.fresh_mart_transactions;
+--------------------------------------------------------------------
+select * from freshmart_r3al.analysit.fresh_mart_stockouts;
+---convert Date in to date format
+select 
+date_format(to_date(date,'yyyy-MM-dd'),'yyyy-MM-dd' ),
+       to_date(date,'yyyy-MM-dd') as date_format
+from freshmart_r3al.analysit.fresh_mart_stockouts;
+
+select *
+ from freshmart_r3al.analysit.fresh_mart_stores;
+ 
+  select competitor_open_date,
+    case
+       when competitor_open_date is null then 'No_competitor'
+       else competitor_open_date
+    end as Competitor_open
+  from freshmart_r3al.analysit.fresh_mart_stores;
+--------BIG CODE
+  with fresh_mart_transactions_cte_1 as (
+  select 
+    store_id,transaction_id,day_of_week,num_items,payment_method,is_loyalty_member,
+    Round(basket_value_zar,2) as basket_value_zar,--
+    date_format(transaction_date,'dd-MMMM-yyyy') as transaction_date,--change transaction 
+    case
+       when customer_id is null then 'No_loyalty_member'
+       else customer_id
+    end as customer_id
+  from freshmart_r3al.analysit.fresh_mart_transactions
+),
+
+ cte_2 as(
+ select stockout_id,store_id,category,duration_hours,note,
+ date_format(date,'dd-MMMM-yyyy') as date_format
+ from freshmart_r3al.analysit.fresh_mart_stockouts
+
+ ),
+
+cte_3 as (
+
+select store_id,store_name,province,store_format,floor_area_sqm,opened_year,region_manager,has_nearby_competitor,
+       case
+       when competitor_open_date is null then 'No_competitor'
+       else date_format(competitor_open_date,'dd-MMMM-yyyy')
+    end as Competitor_open_date
+  from freshmart_r3al.analysit.fresh_mart_stores
+
+)
+
+---join the 3 tables
+select *
+from fresh_mart_transactions_cte_1
+join cte_2
+on fresh_mart_transactions_cte_1.store_id = cte_2.store_id
+join cte_3
+on cte_2.store_id = cte_3.store_id;
+
+
+
+
+
+
 
