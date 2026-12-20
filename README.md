@@ -79,6 +79,6 @@ The project highlights the role of data analytics and business intelligence in h
 
 ---
 
-**Author:** Elias
+**Author:** Elias Lehlohonolo Makwela
 
 **Focus Areas:** Data Analytics | Business Intelligence | Data Visualisation | Business Analysis | Retail Analytics
